@@ -1,124 +1,198 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
   StyleSheet,
+  View,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
   Image,
-  Alert,
-  ScrollView,
 } from 'react-native';
-import { moderateScale } from 'react-native-size-matters';
-import { useKeyboardHandler } from 'react-native-keyboard-controller';
-
-import PillButtonComponent from '../../components/PillButton';
 import InputComponent from '../../components/InputComponent/InputComponent';
+import { moderateScale, verticalScale } from 'react-native-size-matters';
 import { useTheme } from '../../utils/theme';
+import PillButtonComponent from '../../components/PillButton';
 import { cycleThru } from '../../assets';
+import { Text } from 'react-native-gesture-handler';
+import { typography } from '../../utils/theme/typography';
+import { ValidationError } from 'yup';
+import { getOTP } from './api';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  requestOtpFailure,
+  requestOtpStart,
+  requestOtpSuccess,
+} from './authSlice';
+import { showSnackbar } from '../../components/Snackbar/slice';
+import OTPScreen from './OTPScreen';
+import { ROUTES } from '../../navigation/routes';
 
-export default function AuthScreen({ navigation }: any) {
+const AuthScreen = ({ navigation }) => { // ✅ FIXED HERE
   const { colors, typography } = useTheme();
   const [phone, setPhone] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [isPhoneValid, setIsPhoneValid] = useState(false);
 
-  const isValidPhone = /^\d{10}$/.test(phone);
 
-  // keyboard hook
-  const keyboard = useKeyboardHandler();
+  const dispatch = useDispatch();
+  const { loading, otpSent, message, error } = useSelector(
+    (state: any) => state.auth,
+  );
 
-  const handleOTPBtn = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      Alert.alert('Success', 'OTP Sent Successfully ✅');
-      navigation.navigate('OTP');
-    }, 1500);
+  if (phone === '9999') {
+  throw new Error('💥 Simulated crash for testing Error Boundary');
+}
+
+  const handleGetOTPBtn = async () => {
+    Keyboard.dismiss();
+
+    dispatch(requestOtpStart());
+
+    try {
+      const res = await getOTP(phone);
+
+      if (res.success) {
+        dispatch(requestOtpSuccess({ message: res.message }));
+        dispatch(
+          showSnackbar({
+            message: res.message || 'OTP sent successfully!',
+            type: 'success',
+            icon: '✅',
+            duration: 2500,
+          }),
+        );
+navigation.navigate(ROUTES.OTP, { phone });
+      } else {
+        dispatch(requestOtpFailure(res.message));
+        dispatch(
+          showSnackbar({
+            message: res.message || 'Failed to send OTP.',
+            type: 'error',
+            icon: '❌',
+            duration: 3000,
+          }),
+        );
+      }
+    } catch (err: any) {
+      const errorMsg = err?.message || 'Something went wrong';
+      dispatch(requestOtpFailure(errorMsg));
+      dispatch(
+        showSnackbar({
+          message: errorMsg,
+          type: 'error',
+          icon: '⚠️',
+          duration: 3000,
+        }),
+      );
+    }
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: colors.background, paddingBottom: keyboard.height },
-      ]}
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(100) : 0}
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Logo */}
-        <View style={styles.logoWrapper}>
-          <Image
-            source={cycleThru.Icons.logo_cycleThru}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View
+          style={[styles.container, { backgroundColor: colors.background }]}
+        >
+          <View style={styles.logoWrapper}>
+            <Image
+              source={cycleThru.Icons.logo_cycleThru}
+              style={styles.logo}
+            />
+          </View>
+
+          <View style={styles.greetingsWrapper}>
+            <Text
+              style={[typography.title, styles.title, { color: colors.text }]}
+            >
+              {cycleThru.Strings.auth.title}
+            </Text>
+            <Text
+              style={[
+                typography.subtitle,
+                styles.title,
+                { color: colors.text },
+              ]}
+            >
+              {cycleThru.Strings.auth.subtitle}
+            </Text>
+          </View>
+          <View style={styles.inputContainer}>
+            <InputComponent
+              value={phone}
+              onChangeText={setPhone}
+              type="phone"
+              placeholder={cycleThru.Strings.auth.phonePlaceholder}
+              autoFocus={true}
+              containerStyle={styles.textInput}
+              onValidated={setIsPhoneValid}
+            />
+
+            {/* OTP Button */}
+            <PillButtonComponent
+              title={cycleThru.Strings.auth.getOtp}
+              textColor={colors.black}
+              btnType="filled"
+              style={styles.getOTPBtn}
+              onPress={handleGetOTPBtn}
+              disabled={!isPhoneValid || loading}
+              loading={loading}
+            />
+
+            <Text style={[{ color: colors.text }, styles.divider]}>
+              {cycleThru.Strings.auth.or}
+            </Text>
+
+            <PillButtonComponent
+              title={cycleThru.Strings.auth.continueWithGoogle}
+              btnType="filled"
+              fillColor={colors.white}
+              textColor={colors.nearBlackLight}
+              prefixIcon={cycleThru.Icons.logo_google}
+              style={styles.getOTPBtn}
+            />
+          </View>
         </View>
-
-        {/* Welcome Text */}
-        <Text style={[typography.cycleThruH1, { color: colors.text }]}>
-          {cycleThru.Strings.auth.title}
-        </Text>
-        <Text style={[typography.body, { color: colors.textSecondary }]}>
-          {cycleThru.Strings.auth.subtitle}
-        </Text>
-
-        {/* Phone Input */}
-        <InputComponent
-          value={phone}
-          onChangeText={setPhone}
-          type="phone"
-          placeholder="Phone Number"
-          onError={(err) => setError(err)}
-        />
-
-        {/* Error message */}
-        {error ? (
-          <Text style={[styles.error, { color: colors.red }]}>{error}</Text>
-        ) : null}
-
-        {/* OTP Button */}
-        <PillButtonComponent
-          title={cycleThru.Strings.auth.getOtp}
-          onPress={handleOTPBtn}
-          btnType="filled"
-          disabled={!isValidPhone || loading}
-          loading={loading}
-          style={styles.getOTPBtn}
-        />
-      </ScrollView>
-    </View>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
-}
+};
+
+export default AuthScreen;
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: '10%',
+  flex: {
+    flex: 1,
   },
   container: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  inputContainer: {
+    width: '100%',
   },
   logoWrapper: {
-    height: moderateScale(200),
-    width: moderateScale(200),
-    marginBottom: moderateScale(20),
-    alignSelf: 'center',
+    height: verticalScale(130),
+    width: moderateScale(150),
   },
   logo: {
-    width: '100%',
     height: '100%',
+    width: '100%',
     resizeMode: 'contain',
   },
-  getOTPBtn: {
-    marginTop: moderateScale(20),
-    width: '100%',
+  greetingsWrapper: {
+    alignItems: 'center',
   },
-  error: {
-    marginTop: moderateScale(5),
-    fontSize: moderateScale(12),
-    alignSelf: 'flex-start',
+  title: {},
+  textInput: {
+    marginVertical: moderateScale(30),
+  },
+  divider: {
+    marginVertical: verticalScale(20),
+    textAlign: 'center',
   },
 });

@@ -11,7 +11,7 @@ import {
   ImageSourcePropType,
 } from 'react-native';
 import { useTheme } from '../../utils/theme';
-import { moderateScale } from 'react-native-size-matters';
+import { moderateScale, ViewStyle } from 'react-native-size-matters';
 
 // -----------------------------
 // Validation Types
@@ -27,32 +27,39 @@ type ValidationType =
 
 const validators: Record<ValidationType, (value: string) => string> = {
   text: () => '',
-  textMandatory: (value) => (!value ? 'This field is required' : ''),
-  name: (value) =>
+  textMandatory: value => (!value ? 'This field is required' : ''),
+  name: value =>
     !value
       ? 'Name is required'
       : /^[a-zA-Z ]+$/.test(value)
       ? ''
       : 'Invalid name',
-  email: (value) =>
+  email: value =>
     !value
       ? 'Email is required'
       : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
       ? ''
       : 'Invalid email',
-  phone: (value) =>
-    !value
-      ? 'Phone is required'
-      : /^\d{10}$/.test(value)
-      ? ''
-      : 'Phone must be 10 digits',
-  zip: (value) =>
+  phone: value => {
+    if (!value) return 'Phone number is required';
+
+    const trimmed = value.trim();
+
+    if (/\s/.test(trimmed)) return 'Phone number must not contain spaces';
+    if (!/^\d+$/.test(trimmed))
+      return 'Phone number can only contain digits (0–9)';
+    if (trimmed.length !== 10)
+      return 'Phone number must be exactly 10 digits long';
+
+    return '';
+  },
+  zip: value =>
     !value
       ? 'Zip is required'
       : /^\d{5,6}$/.test(value)
       ? ''
       : 'Invalid Zip Code',
-  password: (value) =>
+  password: value =>
     !value
       ? 'Password is required'
       : value.length >= 6
@@ -76,6 +83,8 @@ interface InputComponentProps extends Omit<TextInputProps, 'onChangeText'> {
   onPressSuffix?: () => void;
 
   onError?: (error: string) => void;
+  onValidated?: (isValid: boolean) => void; // ✅ NEW callback
+  containerStyle: ViewStyle;
 }
 
 // -----------------------------
@@ -92,6 +101,8 @@ const InputComponent: React.FC<InputComponentProps> = ({
   onPressPrefix,
   onPressSuffix,
   onError,
+  onValidated, // ✅ new prop
+  containerStyle,
   ...rest
 }) => {
   const { colors, typography } = useTheme();
@@ -117,16 +128,19 @@ const InputComponent: React.FC<InputComponentProps> = ({
     onChangeText(val);
 
     const errMsg = validators[type](val);
+    const isValid = errMsg === '';
+
     setError(errMsg);
-    if (onError) onError(errMsg);
+    onError?.(errMsg);
+    onValidated?.(isValid); // ✅ notify parent whether valid or not
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, containerStyle]}>
       <View
         style={[
           styles.inputContainer,
-          { borderColor: error ? colors.red : colors.border },
+          { borderColor: error ? colors.red : colors.textInputPlaceholder },
         ]}
       >
         {/* Prefix Icon */}
@@ -138,21 +152,27 @@ const InputComponent: React.FC<InputComponentProps> = ({
 
         {/* TextInput */}
         <TextInput
-          style={[styles.input, typography.textInput, { color: colors.text }]}
+          style={[
+            styles.input,
+            typography.textInput,
+            { color: colors.textInputPlaceholder },
+          ]}
           value={value}
           onChangeText={handleChange}
           placeholder={placeholder}
           placeholderTextColor={colors.textInputPlaceholder}
           // keyboardType={getKeyboardType()}
           secureTextEntry={isPasswordType && hidePassword}
-          autoCapitalize={type === 'email' || type === 'password' ? 'none' : 'sentences'}
+          autoCapitalize={
+            type === 'email' || type === 'password' ? 'none' : 'sentences'
+          }
           {...rest}
         />
 
         {/* Password Toggle */}
         {isPasswordType && (
           <TouchableOpacity
-            onPress={() => setHidePassword((prev) => !prev)}
+            onPress={() => setHidePassword(prev => !prev)}
             style={styles.iconWrapper}
           >
             <Text style={{ color: colors.primary }}>
@@ -170,7 +190,11 @@ const InputComponent: React.FC<InputComponentProps> = ({
       </View>
 
       {/* Error Message */}
-      {error ? <Text style={[styles.error, { color: colors.red }]}>{error}</Text> : null}
+      {error ? (
+        <Text style={[typography.textInputError, { color: colors.red }]}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 };
@@ -181,7 +205,7 @@ export default InputComponent;
 // Styles
 // -----------------------------
 const styles = StyleSheet.create({
-  wrapper: { marginBottom: moderateScale(16), width: '100%' },
+  wrapper: { width: '100%' },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',

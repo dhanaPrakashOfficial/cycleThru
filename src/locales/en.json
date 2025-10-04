@@ -2,8 +2,8 @@
   "auth": {
     "title": "Welcome to CycleThru",
     "subtitle": "From Start to Finish, We Ride Together",
-    "phonePlaceholder": "Mobile number",
-    "getOtp": "GET OTP",
+    "phonePlaceholder": "Mobile Number",
+    "getOtp": "Get OTP",
     "or": "or",
     "continueWithGoogle": "Continue with Google"
   },

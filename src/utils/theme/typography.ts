@@ -80,6 +80,8 @@ export type TypographyType = {
   textInputPlaceholder: TextStyle;
   textInput: TextStyle;
   textInputError: TextStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
 };
 
 export const typography: TypographyType = {
@@ -123,5 +125,18 @@ export const typography: TypographyType = {
     fontFamily: cycleThru.Fonts.inter.semiBold, // Small helper text
     fontSize: fontSizes.s,
     margin: moderateScale(5),
-  }
+  },
+
+  title: {
+    fontFamily: cycleThru.Fonts.inter.semiBold, // Small helper text
+    fontSize: fontSizes.xxl,
+  },
+
+  subtitle: {
+    fontFamily: cycleThru.Fonts.inter.regular, // Small helper text
+    fontSize: fontSizes.s,
+  },
+
+  
+
 };

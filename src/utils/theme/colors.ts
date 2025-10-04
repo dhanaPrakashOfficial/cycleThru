@@ -148,5 +148,5 @@ export const darkColors: ColorsType = {
   text: '#FFFFFF',
   textInput: '#ffffffff',
   textSecondary: '#AAAAAA',
-  textInputPlaceholder: '#ffffffff', // ✅ lighter gray placeholder in dark mode
+  textInputPlaceholder: '#606060', // ✅ darker gray placeholder in light mode
 };
