@@ -1,26 +1,20 @@
-// App.js
-import { StatusBar, StyleSheet } from 'react-native';
+import React from 'react';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ThemeProvider, ThemeContext } from './utils/theme/ThemeProvider';
-import AuthScreen from './screens/Auth/AuthScreen';
-import { useContext } from 'react';
-import OnboardingScreen from './screens/Onboarding/OnboardingScreen';
-
-const AppContent = () => {
-  return (
-    <>
-      <OnboardingScreen />
-    </>
-  );
-};
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+import { ThemeProvider } from './utils/theme/ThemeProvider';
+import AppNavigator from './navigation/AppNavigator';
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <SafeAreaProvider style={styles.container}>
-        <AppContent />
-      </SafeAreaProvider>
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider>
+        <SafeAreaProvider style={styles.container}>
+          <AppNavigator />
+        </SafeAreaProvider>
+      </ThemeProvider>
+    </Provider>
   );
 }
 

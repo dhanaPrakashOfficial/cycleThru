@@ -1,0 +1,37 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/chiller/chiller.ttf",
+      "sha1": "8d874ba578ab637bcc56e48f253b8f1484ba2e44"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Bold.otf",
+      "sha1": "c376b59a48facc029b9a384cc86f02992b2171ea"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Extra Bold.otf",
+      "sha1": "2c724cc7236610e53e2060fd57b86c410889538d"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Light BETA.otf",
+      "sha1": "4e0d5eda5045cbcbac16dd03920232a84ef07053"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Medium.otf",
+      "sha1": "699375c590a1879bde1b53a7949b2659292ee3b0"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Regular.otf",
+      "sha1": "efd846697930d88ab013b64d4e0f2129cd7e971f"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Semi Bold.otf",
+      "sha1": "ff17bae635a4bffbaa773aa18ef3cfd8d6f41a17"
+    },
+    {
+      "path": "src/assets/fonts/inter/Inter Thin BETA.otf",
+      "sha1": "352e52b71c4a96eff8acddfa30625f6ea13d0dde"
+    }
+  ]
+}

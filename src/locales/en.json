@@ -1,0 +1,17 @@
+{
+  "auth": {
+    "title": "Welcome to CycleThru",
+    "subtitle": "From Start to Finish, We Ride Together",
+    "phonePlaceholder": "Mobile number",
+    "getOtp": "GET OTP",
+    "or": "or",
+    "continueWithGoogle": "Continue with Google"
+  },
+  "onboarding": {
+    "title": "Let's get started",
+    "subtitle": "Complete your onboarding to continue"
+  },
+  "dashboard": {
+    "greeting": "Hello, welcome back!"
+  }
+}
